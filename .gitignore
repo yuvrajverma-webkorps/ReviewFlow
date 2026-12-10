@@ -1,0 +1,9 @@
+**/target/
+**/node_modules/
+**/dist/
+**/*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
+.env
+*.log
+.DS_Store

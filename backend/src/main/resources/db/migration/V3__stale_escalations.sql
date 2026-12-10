@@ -1,0 +1,2 @@
+CREATE TABLE stale_events(id BIGINT PRIMARY KEY AUTO_INCREMENT,pr_id BIGINT NOT NULL,event_type VARCHAR(24) NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE KEY uq_stale_event(pr_id,event_type),FOREIGN KEY(pr_id) REFERENCES pull_requests(id));
+INSERT INTO stale_events(pr_id,event_type,created_at) SELECT id,'OVERDUE',CURRENT_TIMESTAMP FROM pull_requests WHERE deadline<CURRENT_TIMESTAMP AND status IN ('PENDING_ASSIGNMENT','ASSIGNED','IN_REVIEW') ON DUPLICATE KEY UPDATE event_type=VALUES(event_type);

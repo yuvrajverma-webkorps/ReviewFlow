@@ -1,0 +1,14 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="ReviewFlow - Spring Boot" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <module name="Project1" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.reviewflow.ReviewFlowApplication" />
+    <option name="VM_PARAMETERS" value="" />
+    <option name="PROGRAM_PARAMETERS" value="--spring.config.import=optional:file:.env[.properties]" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <option name="ALTERNATIVE_JRE_PATH" />
+    <envs />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

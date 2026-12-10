@@ -1,0 +1,38 @@
+server:
+  port: ${SERVER_PORT:8086}
+spring:
+  application:
+    name: reviewflow
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3010/reviewflow?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${SPRING_DATASOURCE_USERNAME:reviewflow}
+    password: ${SPRING_DATASOURCE_PASSWORD:${MYSQL_PASSWORD:reviewflow-local}}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6380}
+application:
+  security:
+    jwt:
+      secret-key: ${JWT_SECRET}
+      issuer: reviewflow
+      audience: reviewflow-api
+      access-ttl-seconds: ${JWT_ACCESS_TTL_SECONDS:900}
+      refresh-ttl-seconds: ${JWT_REFRESH_TTL_SECONDS:2592000}
+    cookies:
+      secure: ${COOKIE_SECURE:false}
+    password-reset:
+      expose-token: ${SECURITY_EXPOSE_RESET_TOKEN:false}
+  integrations:
+    github-token-encryption-key: ${GITHUB_TOKEN_ENCRYPTION_KEY:${JWT_SECRET}}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

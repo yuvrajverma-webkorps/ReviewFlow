@@ -1,0 +1,47 @@
+name: project1
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: reviewflow
+      MYSQL_USER: reviewflow
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-reviewflow-local}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root-local}
+    ports: ['127.0.0.1:${REVIEWFLOW_MYSQL_PORT:-3010}:3306']
+    volumes: ['mysql-data:/var/lib/mysql']
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '--protocol=tcp', '-h', '127.0.0.1', '--silent']
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    ports: ['127.0.0.1:${REVIEWFLOW_REDIS_PORT:-6380}:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 3s
+      retries: 10
+  backend:
+    build: ./backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/reviewflow?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: reviewflow
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-reviewflow-local}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SERVER_PORT: 8080
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env before starting ReviewFlow}
+      GITHUB_TOKEN_ENCRYPTION_KEY: ${GITHUB_TOKEN_ENCRYPTION_KEY:-${JWT_SECRET}}
+    ports: ['127.0.0.1:${REVIEWFLOW_API_PORT:-8086}:8080']
+    depends_on:
+      mysql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+  frontend:
+    build: ./frontend
+    ports: ['127.0.0.1:${REVIEWFLOW_WEB_PORT:-8085}:80']
+    depends_on: [backend]
+volumes:
+  mysql-data:
